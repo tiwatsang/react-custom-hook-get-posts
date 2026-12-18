@@ -1,29 +1,14 @@
 import { useNavigate } from "react-router-dom";
-import { useState, useEffect } from "react";
-import axios from "axios";
+// import Custom Hook ที่รวมโค้ดดึงข้อมูล Blog Posts ไว้ (ใช้ตัวเดียวกับหน้า Home)
+import useBlogPosts from "../hooks/useBlogPosts";
 
 function ViewPostPage() {
   const navigate = useNavigate();
 
-  const [posts, setPosts] = useState([]);
-  const [isError, setIsError] = useState(null);
-  const [isLoading, setIsLoading] = useState(null);
-
-  const getPosts = async () => {
-    try {
-      setIsError(false);
-      setIsLoading(true);
-      const results = await axios("http://localhost:4000/posts");
-      setPosts(results.data.data);
-      setIsLoading(false);
-    } catch (error) {
-      setIsError(true);
-    }
-  };
-
-  useEffect(() => {
-    getPosts();
-  }, []);
+  // เดิม: ประกาศ useState (posts, isError, isLoading) + ฟังก์ชัน getPosts + useEffect ไว้ในไฟล์นี้เอง
+  // ใหม่: ย้ายไปไว้ใน Custom Hook useBlogPosts แล้ว destructure ค่าที่ hook return ออกมาใช้แทน
+  // ผล: หน้าตาและการทำงานเหมือนเดิมทุกอย่าง แต่โค้ดสั้นลงและไม่ซ้ำกับหน้าอื่น
+  const { posts, isLoading, isError } = useBlogPosts();
 
   return (
     <div>
@@ -42,6 +27,8 @@ function ViewPostPage() {
               <h1>{post.title}</h1>
               <div className="post-actions">
                 <button className="view-button">View post</button>
+                {/* เพิ่มปุ่ม Edit post ให้ตรงกับรูปตัวอย่าง (ใช้ className เดียวกับหน้า Home จึงได้สไตล์ปุ่มเดียวกัน) */}
+                <button className="edit-button">Edit post</button>
               </div>
             </div>
           );
